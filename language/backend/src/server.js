@@ -13,9 +13,11 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_atelier_bag_luxury_20
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'db',
+  port: Number(process.env.DB_PORT) || 4000,
   user: process.env.DB_USER || 'bag_admin',
   password: process.env.DB_PASSWORD || 'bagpassword123',
   database: process.env.DB_NAME || 'atelier_bag_db',
+  ssl: { rejectUnauthorized: true },
   charset: 'utf8mb4',
   waitForConnections: true,
   connectionLimit: 10
