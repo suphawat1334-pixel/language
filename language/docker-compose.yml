@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: atelier_bag_db_v2
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_DATABASE: atelier_bag_db
+      MYSQL_USER: bag_admin
+      MYSQL_PASSWORD: bagpassword123
+    ports:
+      - "3313:3306"
+    volumes:
+      - bag_db_data_v2:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  backend:
+    build: ./backend
+    container_name: atelier_bag_backend_v2
+    restart: always
+    ports:
+      - "5019:5019"
+    environment:
+      PORT: 5019
+      DB_HOST: db
+      DB_USER: bag_admin
+      DB_PASSWORD: bagpassword123
+      DB_NAME: atelier_bag_db
+      JWT_SECRET: super_secret_atelier_bag_luxury_2026
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: atelier_bag_frontend_v2
+    restart: always
+    ports:
+      - "8099:8099"
+    environment:
+      VITE_API_URL: http://localhost:5019/api
+    depends_on:
+      - backend
+
+volumes:
+  bag_db_data_v2:
