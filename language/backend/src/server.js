@@ -153,8 +153,8 @@ async function initSystemData() {
       `);
     }
 
-    // สร้างบัญชีเริ่มต้น 4 ระดับสิทธิ์ (ถ้ายังไม่มีให้เพิ่มทันที)
-    const hash = await bcrypt.hash('123456', 10);
+    // สร้างและอัปเดตบัญชีเริ่มต้น 4 ระดับสิทธิ์ (รหัสผ่านใหม่: 123456789)
+    const hash = await bcrypt.hash('123456789', 10);
     const defaultAccounts = [
       ['superadmin', 'ผู้บริหารสูงสุด (SuperAdmin)', 'SuperAdmin'],
       ['admin', 'ผู้จัดการบูทีค (Admin)', 'Admin'],
@@ -167,6 +167,11 @@ async function initSystemData() {
         await pool.query(
           'INSERT INTO users (username, password, full_name, role) VALUES (?, ?, ?, ?)',
           [uname, hash, fname, r]
+        );
+      } else {
+        await pool.query(
+          'UPDATE users SET password = ? WHERE username = ?',
+          [hash, uname]
         );
       }
     }
